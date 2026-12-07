@@ -431,11 +431,11 @@
       height: 118px;
       border-radius: 2px;
     }
-    .service-thumb { object-fit: cover; }
+    .service-thumb { object-fit: cover; cursor: zoom-in; }
     .service-refs { grid-column: 1 / -1; margin-top: 2px; }
     .service-refs p { font-size: 13px; color: var(--muted); margin: 0 0 8px; max-width: none; }
     .service-refs .refs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .service-refs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; display: block; }
+    .service-refs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; display: block; cursor: zoom-in; }
     .service-icon { display: grid; place-items: center; color: var(--forest); background: var(--leaf); }
     .service-icon svg { width: 40px; height: 40px; }
     .services-note {
@@ -1742,6 +1742,36 @@
     card.setAttribute('role', 'button');
     card.addEventListener('click', function () { openLightbox(myIndex); });
     card.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openLightbox(myIndex);
+      }
+    });
+  });
+
+  // Homepage service thumbnails and style references open the same lightbox.
+  // They are appended after the works gallery, in page order.
+  document.querySelectorAll('.service-thumb, .refs-grid img').forEach(function (img) {
+    var alt = img.getAttribute('alt') || '';
+    var parts = alt.split(' / ');
+    var zh = parts[0] || '';
+    var en = parts[1] || parts[0] || '';
+    if (img.classList.contains('service-thumb')) {
+      // Service thumbnail: caption is the service name.
+      var service = img.closest('.service');
+      var title = service ? service.querySelector('h3') : null;
+      var titleZh = title ? title.querySelector('[data-lang="zh"]') : null;
+      var titleEn = title ? title.querySelector('[data-lang="en"]') : null;
+      if (titleZh) { zh = titleZh.textContent; }
+      if (titleEn) { en = titleEn.textContent; }
+    }
+    // Style references keep their own alt text as the caption.
+    lbItems.push({ src: img.getAttribute('src'), alt: alt, zh: zh, en: en });
+    var myIndex = lbItems.length - 1;
+    img.setAttribute('tabindex', '0');
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', function () { openLightbox(myIndex); });
+    img.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         openLightbox(myIndex);
